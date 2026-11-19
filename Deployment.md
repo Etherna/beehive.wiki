@@ -65,9 +65,7 @@ volumes:
 `elasticsearch` and `bee-node-1` stand for your Elasticsearch cluster and your first Bee node; more
 nodes are registered through the management API at any time.
 
-- **No published port.** Beehive answers anyone who reaches it: it has no authentication, as Bee has
-  none. Reach it from the services that need it on a private network, and put an authenticating
-  gateway in front of it for anything else.
+- **No published port.** Beehive authenticates nobody: keep it on a private network, see [[Security]].
 - **Stop timeout.** At shutdown Beehive cancels its running background jobs and waits for them to stop:
   give the container more than Docker's default of 10 seconds (`stop_grace_period`).
 

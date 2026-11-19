@@ -32,8 +32,7 @@ The host stops at startup when any of these is missing.
 | `Elastic:Username`, `Elastic:Password` | Basic authentication on Elasticsearch, applied only when both are set. |
 | `Serilog` | Serilog settings, read from configuration: `appsettings.json` sets `MinimumLevel:Default` to `Information`, and the `Microsoft` categories to `Warning`. |
 
-Logs are written to the console and to the Elasticsearch data stream `logs-beehive-<environment>`
-(lowercase, e.g. `logs-beehive-production`).
+Where the logs go and what each level means: [[Logging]].
 
 ## Nodes seeded on a new database
 

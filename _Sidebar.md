@@ -18,3 +18,11 @@
 - [[Management API]]
 - [[Swarm API]]
 - [[Errors and status codes]]
+
+**Operations**
+- [[Admin dashboards]]
+- [[Background tasks]]
+- [[Pins import]]
+- [[Document migrations]]
+- [[Logging]]
+- [[Security]]
