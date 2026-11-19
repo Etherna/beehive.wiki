@@ -13,3 +13,8 @@
 - [[Postage batches]]
 - [[Chunks and storage]]
 - [[Pins]]
+
+**API**
+- [[Management API]]
+- [[Swarm API]]
+- [[Errors and status codes]]
