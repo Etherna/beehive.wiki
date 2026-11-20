@@ -2,7 +2,8 @@ This page covers the pins Beehive keeps: how a content gets pinned, how to read 
 removing it does.
 
 A pin belongs to Beehive, not to a node: it is a document of the `chunkPins` collection, and every chunk
-of the pinned content carries it in the `chunks` collection (see [[Chunks and storage]]).
+of the pinned content carries it in its document, in the `swarmChunks` collection or, for a chunk of an
+older version, in the `chunks` collection (see [[Chunks and storage]]).
 
 ## Pinning a content
 

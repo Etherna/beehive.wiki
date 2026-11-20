@@ -3,12 +3,17 @@ serves a read.
 
 ## Storage
 
-Every chunk Beehive holds is a document of the `chunks` collection of the application database, with the
-pins it belongs to (see [[Pins]]). Beehive deletes no chunk: removing a pin removes it from its chunks,
-which stay in the database.
+Every chunk Beehive writes is a document of the `swarmChunks` collection of the application database,
+keyed by the chunk's hash, with the pins it belongs to (see [[Pins]]). A chunk is stored there once: an
+upload of chunks already in `swarmChunks` stores none of them again, and adds its pin, when it has one,
+to their documents. Beehive deletes no chunk: removing a pin removes it from its chunks, which stay in the
+database.
 
-The chunks stored by older versions in the GridFS bucket `chunks` (`chunks.files`, `chunks.chunks`) are
-still read; new chunks are never written there.
+Two stores of older versions are read, and never written by an upload or a read: the `chunks`
+collection, and before it the GridFS bucket `chunks` (`chunks.files`, `chunks.chunks`). A chunk read from
+them is not copied into `swarmChunks`. Pinning a content adds the pin to the chunk's document in the
+`chunks` collection when the chunk is held only there; a chunk held only in the GridFS bucket has no
+document to carry the pin, and the pinning counts it as missing.
 
 ## Push to the owner node
 
@@ -32,11 +37,11 @@ the network once its owner node has received its chunks and pushed them on.
 
 A read (`GET /bytes`, `/bzz`, `/chunks`, `/soc`, `/feeds`) looks for each chunk in this order:
 
-1. the `chunks` collection, then the GridFS bucket;
+1. the `swarmChunks` collection, then the `chunks` collection, then the GridFS bucket;
 2. a node: for a single chunk, the alive node whose overlay address is nearest to it; for a batch of
    chunks, the alive nodes, each asked the chunks nearest to it.
 
-What a node serves is saved in `chunks` at once, so the next read finds it in the database.
+What a node serves is saved in `swarmChunks` at once, so the next read finds it in the database.
 
 A node not having a chunk is final: Bee's `GET /chunks/{hash}` already looks for it on the network, so
 another node would only repeat that search, and Beehive asks no other node. The read answers `404`,
