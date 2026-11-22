@@ -27,15 +27,18 @@ The settings are on [[Configuration]].
 |-----|-------|-------------|
 | Pin collection | `pin_contents` | `POST /ev1/pins/{reference}`, see [[Pins]] |
 | Pins import of a node | `pin_contents` | `POST /nodes/{id}/pins/imports` or the admin page, see [[Pins import]] |
+| Migration of the chunks of the older stores | `db_maintenance` | `POST /deprecated-chunks/migrations` or the admin page, see [[Chunks and storage]] |
 | Database maintenance | `db_maintenance` | Beehive's persistence: the removal of a deleted pin from its chunks, the migrations started from the database dashboard |
 
-A failed job is retried by Hangfire up to 10 times, with growing delays, except the pins import, which
-is never retried: a failed import is reported failed, and a new one is started by hand.
+A failed job is retried by Hangfire up to 10 times, with growing delays, except the pins import and the
+chunks migration, which are never retried: a failed one is reported failed, and a new one is started by
+hand.
 
 ### Jobs and instances
 
 - **Shutdown.** At a graceful shutdown the running jobs are cancelled and re-queued; a pins import
-  starts again from its first pin, skipping the contents already pinned.
+  starts again from its first pin, skipping the contents already pinned, and a chunks migration goes on
+  with the chunks still in the older stores.
 - **Crashed instance.** A job keeps belonging to its instance through a heartbeat written every minute
   in the Hangfire database; after 5 minutes without one, another instance takes it over.
 - **MongoDB replica set.** On a standalone server Hangfire's storage polls for new jobs instead of being

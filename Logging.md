@@ -37,9 +37,11 @@ Beehive's own events carry an `EventId` with a name. The Error ones:
 | `UnhandledExceptionPushingChunksToNode` | A push cycle stopped on an unexpected failure; the next cycle starts 5 seconds later. |
 | `BeeNodesHeartbeatFailed` | A heartbeat round failed; the next one runs on schedule. |
 | `NodePinsImportFailed` | A pins import failed (see [[Pins import]]). |
+| `ChunksMigrationFailed` | A migration of the chunks of the older stores failed (see [[Chunks and storage]]). |
 | `FailedToFundBzzOnNodeAddress`, `FailedToFundXDaiOnNodeAddress` | A funding transfer to a node failed. |
 | `FailedToDepositBzzOnNodeChequeBook`, `FailedToWithdrawBzzOnNodeChequeBook` | A chequebook operation on a node failed. |
 
 Among the Warnings, `BeeNodeNotAlive` (with the reason) and `BeeNodeCallFailed` (the node, the call and
 the reason) tell which node is in trouble; `AbandonedPostageBatchChunks` reports the chunks of a batch
-its owner node doesn't have anymore.
+its owner node doesn't have anymore; `LegacyChunkMigrationFailed` and `GridFsChunkFileMigrationFailed`
+report, with the reason, a chunk a migration left in its older store (see [[Chunks and storage]]).

@@ -1,5 +1,5 @@
-This page covers where Beehive keeps the chunks, how it sends the uploaded ones to the nodes, and how it
-serves a read.
+This page covers where Beehive keeps the chunks, how the chunks of the older stores are migrated, how
+it sends the uploaded ones to the nodes, and how it serves a read.
 
 ## Storage
 
@@ -13,7 +13,69 @@ Two stores of older versions are read, and never written by an upload or a read:
 collection, and before it the GridFS bucket `chunks` (`chunks.files`, `chunks.chunks`). A chunk read from
 them is not copied into `swarmChunks`. Pinning a content adds the pin to the chunk's document in the
 `chunks` collection when the chunk is held only there; a chunk held only in the GridFS bucket has no
-document to carry the pin, and the pinning counts it as missing.
+document to carry the pin, and the pinning counts it as missing. Their chunks reach `swarmChunks` through
+a migration only.
+
+## Migration of the older stores
+
+A migration moves the chunks of the two older stores into `swarmChunks`: first the documents of the
+`chunks` collection, with their pins, then the files of the GridFS bucket. It is started by hand, from
+the [[Management API]] or from the [[Admin dashboards]] page `/admin/chunks-migration`, and runs as a
+Hangfire job on the `db_maintenance` queue (see [[Background tasks]]).
+
+```bash
+curl -X POST 'http://beehive:1633/deprecated-chunks/migrations'
+```
+
+- The answer, `202`, is the migration record in state `Pending`. One migration runs at a time across
+  the instances sharing the databases: a second start answers `423` while one is pending or running.
+- The chunks are moved 1000 at a time, and a moved chunk leaves its older store. `GET
+  /deprecated-chunks` answers what is left, as estimated by the database
+  (`{"legacyChunks":94213,"gridFsFiles":4}`: the documents of the collection, the files of the bucket).
+  A new migration goes on with what the previous ones left.
+- A moved chunk keeps its pins and the date it was stored. When `swarmChunks` holds the chunk already,
+  its pins are added to the held chunk. A document that takes a pin while it is being moved is moved
+  again, with that pin.
+- `POST /deprecated-chunks/migrations/{id}/stop` asks a migration to stop: it ends, in state `Stopped`,
+  once the 1000 chunks it is moving are moved.
+
+### Verification of the chunks
+
+Every chunk is verified before it is moved, as the kind of chunk its document says:
+
+| Kind | Verified when |
+|------|---------------|
+| Content addressed chunk | Its payload hashes to the hash it is stored under. A file of the GridFS bucket is verified as this kind, against the hash in its name. |
+| Single owner chunk | Its payload carries the identifier and the signature of the owner that give the hash it is stored under. |
+
+A chunk that doesn't verify is not moved: it stays in its older store, is counted as failed and is
+logged at Warning with the reason (`LegacyChunkMigrationFailed` for a document of the collection,
+`GridFsChunkFileMigrationFailed` for a file of the bucket). A payload that is the chunk of its hash, but
+of the other kind than the one its document says, is reported so and left in its store as well. The same
+happens to a document that can't be read and to a file whose name is not a hash. Every new migration
+reads again what the previous ones left.
+
+### Following a migration
+
+`GET /deprecated-chunks/migrations` answers the migrations, newest first:
+
+| Field | Content |
+|-------|---------|
+| `state` | `Pending`, `Running`, `Completed`, `Stopped` or `Failed`. |
+| `legacyChunks`, `gridFsFiles` | The counters of each store: `total` (the chunks in the store when the migration started, as estimated by the database, `null` until then), `read`, `inserted` (moved as new chunks), `merged` (held already in `swarmChunks`: their pins were added to the held chunk), `failed` (left in the store). |
+| `error` | Why a failed migration failed. |
+| `jobId` | The Hangfire job running it. |
+| `creationDateTime`, `startedDateTime`, `stopRequestedDateTime`, `completedDateTime` | When it was asked, when its job started it, when a stop was asked, when it ended. |
+
+- **An interrupted run** (shutdown, or the job taken over by another instance) leaves the migration
+  running: the job starts it again on the chunks still in the older stores, with its counters from
+  zero.
+- **A failure of the job**, a write the database refuses for instance, ends the migration as `Failed`,
+  logged at Error (`ChunksMigrationFailed`).
+- **A job that disappears** (deleted from the Hangfire dashboard, or failed) fails the migration: the
+  next read of the migrations, from the API or the admin page, reports it failed.
+- **A failed migration is never retried** automatically: start a new one, which goes on with what is
+  left.
 
 ## Push to the owner node
 
