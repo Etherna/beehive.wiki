@@ -20,7 +20,7 @@ outside the main stream.
 | Level | Meaning |
 |-------|---------|
 | Error | Work lost or a failure of Beehive: a chunk the database refused, a failed push, a failed funding, an API request answered `500`. |
-| Warning | A degraded condition Beehive tolerated: a node failing a call or going not alive, a pins import job gone, a request answered `401`, `409`, `503` or `504`. |
+| Warning | A degraded condition Beehive tolerated: a node failing a call or going not alive, a pins import or a run of the pins check whose job is gone, a request answered `401`, `409`, `503` or `504`. |
 | Information | A state change to follow: uploads, pins, postage batches, node registrations and alive transitions, the dev node enabled and disabled, the completion of the recurring jobs with their counters. |
 | Debug | High volume diagnostics: the chunk pushes and reads from the nodes, the locks denied, the other client errors of the API. |
 
@@ -37,6 +37,7 @@ Beehive's own events carry an `EventId` with a name. The Error ones:
 | `UnhandledExceptionPushingChunksToNode` | A push cycle stopped on an unexpected failure; the next cycle starts 5 seconds later. |
 | `BeeNodesHeartbeatFailed` | A heartbeat round failed; the next one runs on schedule. |
 | `NodePinsImportFailed` | A pins import failed (see [[Pins import]]). |
+| `PinsCheckFailed` | A run of the pins check failed (see [[Pins]]). |
 | `ChunksMigrationFailed` | A migration of the chunks of the older stores failed (see [[Chunks and storage]]). |
 | `FailedToFundBzzOnNodeAddress`, `FailedToFundXDaiOnNodeAddress` | A funding transfer to a node failed. |
 | `FailedToDepositBzzOnNodeChequeBook`, `FailedToWithdrawBzzOnNodeChequeBook` | A chequebook operation on a node failed. |
@@ -44,4 +45,7 @@ Beehive's own events carry an `EventId` with a name. The Error ones:
 Among the Warnings, `BeeNodeNotAlive` (with the reason) and `BeeNodeCallFailed` (the node, the call and
 the reason) tell which node is in trouble; `AbandonedPostageBatchChunks` reports the chunks of a batch
 its owner node doesn't have anymore; `LegacyChunkMigrationFailed` and `GridFsChunkFileMigrationFailed`
-report, with the reason, a chunk a migration left in its older store (see [[Chunks and storage]]).
+report, with the reason, a chunk a migration left in its older store (see [[Chunks and storage]]);
+`InvalidChunksDeleted` names the chunks a check of the pins deleted because their data is not the chunk
+at their address, and `PinCheckFailed` reports, with the reason, a reference a run could not check (see
+[[Pins]]).

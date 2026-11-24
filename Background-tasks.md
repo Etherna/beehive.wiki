@@ -6,7 +6,7 @@ node heartbeat.
 Jobs are stored in the Hangfire database and run by the Hangfire server of every instance, except in
 the `Staging` environment, where no server starts (see [[Configuration]]). Each job runs on one
 instance. The server works these queues: `domain_maintenance`, `db_maintenance`, `pin_contents`,
-`node_maintenance`, `default`.
+`node_maintenance`, `pin_checks`, `default`.
 
 ### Recurring jobs
 
@@ -27,18 +27,20 @@ The settings are on [[Configuration]].
 |-----|-------|-------------|
 | Pin collection | `pin_contents` | `POST /ev1/pins/{reference}`, see [[Pins]] |
 | Pins import of a node | `pin_contents` | `POST /nodes/{id}/pins/imports` or the admin page, see [[Pins import]] |
+| Run of the pins check | `pin_checks` | `POST /pins/check/runs`, see [[Pins]] |
 | Migration of the chunks of the older stores | `db_maintenance` | `POST /deprecated-chunks/migrations` or the admin page, see [[Chunks and storage]] |
 | Database maintenance | `db_maintenance` | Beehive's persistence: the removal of a deleted pin from its chunks, the migrations started from the database dashboard |
 
-A failed job is retried by Hangfire up to 10 times, with growing delays, except the pins import and the
-chunks migration, which are never retried: a failed one is reported failed, and a new one is started by
-hand.
+A failed job is retried by Hangfire up to 10 times, with growing delays, except the pins import, the run
+of the pins check and the chunks migration, which are never retried: a failed one is reported failed,
+and a new one is started by hand.
 
 ### Jobs and instances
 
 - **Shutdown.** At a graceful shutdown the running jobs are cancelled and re-queued; a pins import
-  starts again from its first pin, skipping the contents already pinned, and a chunks migration goes on
-  with the chunks still in the older stores.
+  starts again from its first pin, skipping the contents already pinned, a run of the pins check goes on
+  from the references it recorded, and a chunks migration goes on with the chunks still in the older
+  stores.
 - **Crashed instance.** A job keeps belonging to its instance through a heartbeat written every minute
   in the Hangfire database; after 5 minutes without one, another instance takes it over.
 - **MongoDB replica set.** On a standalone server Hangfire's storage polls for new jobs instead of being

@@ -39,18 +39,22 @@ pinned on the node that Beehive doesn't hold in full.
 | Field | Content |
 |-------|---------|
 | `outcome` | `Imported`, `AlreadyPinned` or `Failed`. |
-| `pinnedChunks`, `missingChunks`, `invalidChunks` | The chunks pinned, the chunks the node didn't serve, the chunks it served invalid. |
+| `pinnedChunks`, `missingChunks`, `invalidChunks` | The chunks pinned, the chunks the node didn't serve, the chunks it served invalid; when the check after the pinning fails, the chunks it counts missing and invalid in the database. |
 | `failureReason` | Why the content failed. |
 | `unpinnedByImport`, `unpinFailureReason` | Whether this import unpinned the content on the node, and why not when it tried. |
 | `isOnNode` | Whether the content is pinned on the node now, asked to the node; `null` when the node can't answer. |
 
 ## How it behaves
 
-- **Contents already pinned** in Beehive are skipped and counted in `skippedPins`.
+- **A content already pinned** in Beehive, its pin in state `Succeeded`, is checked first (see
+  [[Pins]]): found with no chunk missing or invalid, it is skipped and counted in `skippedPins`;
+  otherwise its pin goes back to `Incomplete` and the content is imported again.
 - **A content locked** by another operation is postponed, and tried again once at the end of the run;
   still locked then, it fails with the lock as reason.
-- **A content pinned** counts as imported only when every chunk met carries the pin in the database;
-  otherwise it fails with its missing chunks.
+- **A content pinned** counts as imported only when every chunk met carries the pin in the database
+  and the check of the content then finds no chunk missing or invalid; otherwise it fails with its
+  missing and invalid chunks, and `failureReason` tells whether they are missing on the node or in
+  Beehive after the import.
 - **An interrupted run** (shutdown, or the job taken over by another instance) leaves the import
   running, and the job starts it again from its first pin.
 - **A job that disappears** (deleted from the Hangfire dashboard, or failed) fails the import: the next

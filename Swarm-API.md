@@ -14,7 +14,7 @@ doesn't exist in Beehive and answers `404` with an empty body.
 | Chunks | `POST /chunks`, `GET` and `HEAD /chunks/{hash}` | |
 | Single owner chunks | `POST /soc/{owner}/{id}?sig=…`, `GET /soc/{owner}/{id}` | |
 | Feeds | `POST /feeds/{owner}/{topic}`, `GET /feeds/{owner}/{topic}` | |
-| Pins | `GET /pins`, `GET`, `POST` and `DELETE /pins/{reference}` | See [[Pins]]. |
+| Pins | `GET /pins`, `GET /pins/check`, `GET`, `POST` and `DELETE /pins/{reference}` | See [[Pins]]. |
 | Postage batches | `POST /stamps/{amount}/{depth}`, `GET /stamps`, `GET /stamps/{batchId}`, `GET /stamps/{batchId}/buckets`, `PATCH /stamps/topup/{batchId}/{amount}`, `PATCH /stamps/dilute/{batchId}/{depth}`, `GET /batches` | See [[Postage batches]]. |
 | Status | `GET /health`, `GET /readiness`, `GET /node`, `GET /chainstate` | See below. |
 
@@ -34,6 +34,7 @@ of the batch id. Downloads take `Swarm-Redundancy-Strategy` and `Swarm-Redundanc
   `beehive-0.0.0`. `GET /node` answers a fixed `{"beeMode":"full","chequebookEnabled":true,"swapEnabled":true}`.
   `GET /chainstate` answers the chain state the heartbeat read last from an alive node, `404` before the
   first one.
+- **Pins check.** `GET /pins/check` also brings each pin it checks to what it finds. See [[Pins]].
 - **Status codes Bee doesn't use.** `422` for stored data that is not well formed, `423` for a resource
   locked by another operation, `503` and `504` for a node failing or not answering in time. See
   [[Errors and status codes]].
@@ -47,6 +48,7 @@ of the batch id. Downloads take `Swarm-Redundancy-Strategy` and `Swarm-Redundanc
 | `Swarm-Compact-Level` header | On `POST /bytes`, `/bzz`, `/feeds`: a level above `0` enables chunk compaction, which holds the postage batch alone during the upload (see [[Postage batches]]). Default `0`. |
 | `POST /ev1/chunks/bulk-upload` | Uploads many chunks in one request, see below. `POST /chunks/bulk-upload` is the same route, deprecated. |
 | `GET /ev1/pins`, `GET` and `POST /ev1/pins/{reference}` | Pins with their full state, and pinning in background. See [[Pins]]. |
+| `dry` query | On `GET /pins/check`: `true` makes the check write nothing. See [[Pins]]. Default `false`. |
 
 ### Bulk upload
 

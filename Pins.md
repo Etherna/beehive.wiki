@@ -1,5 +1,5 @@
-This page covers the pins Beehive keeps: how a content gets pinned, how to read a pin's state and what
-removing it does.
+This page covers the pins Beehive keeps: how a content gets pinned, how to read a pin's state, how to
+check that Beehive holds the pinned content and what removing a pin does.
 
 A pin belongs to Beehive, not to a node: it is a document of the `chunkPins` collection, and every chunk
 of the pinned content carries it in its document, in the `swarmChunks` collection or, for a chunk of an
@@ -14,8 +14,9 @@ older version, in the `chunks` collection (see [[Chunks and storage]]).
 | `POST /ev1/pins/{reference}` | Beehive's route. Creates the pin and collects its chunks in a background job (Hangfire queue `pin_contents`), answering `200` at once; the pin's state tells the outcome. Called again on a pin that didn't complete, it runs a new job. |
 | Import of a node's pins | Copies into Beehive the contents pinned on a Bee node: see [[Pins import]]. |
 
-The two `/pins` routes and the import leave a complete pin of the same reference as it is; an upload
-with `Swarm-Pin` creates its own pin even when the reference is already pinned.
+The two `/pins` routes leave a pin of the same reference in state `Succeeded` as it is, without checking
+its content; the import checks it first (see [[Pins import]]); an upload with `Swarm-Pin` creates its
+own pin even when the reference is already pinned.
 
 ## Reading the pins
 
@@ -30,21 +31,122 @@ The `/ev1` routes are served at the root only, not under `/v1`. A pin's state:
 
 ```json
 {
-  "reference": "bec0e9b9…",
-  "creationTime": 1795103637,
+  "reference": "b61a0398…",
+  "creationTime": 1795433995,
+  "state": "Succeeded",
   "processed": true,
   "succeeded": true,
   "missingChunks": [],
-  "pinnedChunks": 4
+  "pinnedChunks": 153
 }
 ```
 
 | Field | Content |
 |-------|---------|
-| `processed` | The collection of the chunks has ended. |
-| `succeeded` | Processed with no chunk missing: the pin is complete. |
-| `missingChunks` | The chunks Beehive couldn't find, when processed without success. |
+| `state` | `Unprocessed`: the collection of the chunks has not ended. `Incomplete`: it ended with chunks missing. `Succeeded`: it ended with no chunk missing, the pin is complete. |
+| `processed` | The state is not `Unprocessed`. |
+| `succeeded` | The state is `Succeeded`. |
+| `missingChunks` | The chunks of the content Beehive doesn't hold, or holds invalid, in state `Incomplete`. |
 | `pinnedChunks` | The number of chunks carrying the pin in the database. |
+
+## Checking the pins
+
+A check walks the content of a pinned reference reading the chunks of the `swarmChunks` collection only,
+never the nodes, and counts:
+
+| Count | Chunks |
+|-------|--------|
+| `total` | The chunks of the content the check met, held or not. |
+| `missing` | The ones Beehive doesn't hold. |
+| `invalid` | The ones Beehive holds with data that is not the chunk at their address, or that is not a well formed node of the content's tree. The check of a content stops at a chunk of the second kind. |
+
+```bash
+curl 'http://beehive:1633/pins/check?ref=<reference>'
+```
+
+```json
+{"reference":"5b740d55…","missing":1,"invalid":0,"total":153}
+```
+
+`GET /pins/check` is Bee's route. It answers a stream of `application/x-ndjson` with one line per
+reference, written as each reference is checked: the reference of `ref` or, without `ref`, every pinned
+reference, from the oldest pin. A reference with more than one pin has one line; a reference Beehive
+doesn't pin answers its line with every count at `0`.
+
+The check brings each pin of the reference to what it finds:
+
+| The check finds | The pin |
+|-----------------|---------|
+| Chunks missing or invalid | Becomes `Incomplete`, with those chunks as `missingChunks`. The chunks whose data is not the chunk at their address are deleted from the database. |
+| No chunk missing or invalid | Becomes `Succeeded`. |
+
+A chunk of the content held without one of the pins of the reference takes it. A pin locked by another
+operation stays as it is, and its line is answered all the same. With `dry=true` the check writes
+nothing, and answers the same lines.
+
+| Status | When |
+|--------|------|
+| `400` | `ref` is not a reference, or `dry` is neither `true` nor `false`. |
+| `409` | An older store still holds chunks, which the check doesn't read: migrate them first (see [[Chunks and storage]]). |
+| `429` | Without `ref`, while another check of many pins is running: another `GET /pins/check` without `ref`, or a run. |
+
+A pin the check left `Incomplete` is completed by pinning the content again: `POST /ev1/pins/{reference}`
+reads from the nodes the chunks Beehive doesn't hold, and an import reads them from the node pinning the
+content (see [[Pins import]]).
+
+### Runs of the check
+
+A run executes the same check, with its correction, as a background job on the Hangfire queue
+`pin_checks`, and records the outcome of every reference. It is managed from the [[Management API]].
+
+```bash
+curl -X POST 'http://beehive:1633/pins/check/runs?state=incomplete&state=unprocessed'
+```
+
+- Without `state` and without a body, the run checks every pin; with `state`, once per state
+  (`succeeded`, `incomplete`, `unprocessed`), the pins in those states; with the body
+  `{"references": ["<reference>"]}`, those references. A state together with a body answers `400`.
+- One check of many pins runs at a time, across the instances sharing the database: a start answers
+  `423` while another run is pending or running, or while a `GET /pins/check` without `ref` is being
+  answered. It answers `409` while an older store still holds chunks.
+- The answer, `202`, is the run in state `Pending`.
+
+`GET /pins/check/runs/{id}` (or `GET /pins/check/runs` for every run, newest first) answers the run:
+
+| Field | Content |
+|-------|---------|
+| `state` | `Pending`, `Running`, `Completed`, `Stopped` or `Failed`. |
+| `requestedPinStates`, `requestedReferences` | The states and the references the run was started with: both empty for every pin. |
+| `runningReference` | The reference being checked. |
+| `totalPins` | The references to check, known once the run starts. |
+| `checkedPins`, `completePins`, `incompletePins`, `invalidPins`, `failedPins` | The references checked, and how many of them by outcome. |
+| `error` | Why a failed run failed. |
+| `jobId` | The Hangfire job running it. |
+
+`GET /pins/check/runs/{id}/pins` answers one record per reference checked, newest first; the query
+`outcome` (`complete`, `incomplete`, `invalid`, `failed`) limits them to one outcome:
+
+| Field | Content |
+|-------|---------|
+| `outcome` | `Complete`: no chunk missing or invalid. `Incomplete`: chunks missing, none invalid. `Invalid`: at least one invalid chunk. `Failed`: the reference could not be checked. |
+| `missing`, `invalid`, `total` | The counts of the check. |
+| `failureReason` | Why the reference could not be checked. |
+
+How a run behaves:
+
+- **A pin locked** by another operation postpones its reference, which is tried again once at the end of
+  the run; still locked then, the reference is recorded `Failed` with the lock as reason.
+- **A requested reference Beehive doesn't pin** is recorded `Failed`.
+- **An interrupted run** (shutdown, or the job taken over by another instance) stays `Running`, and its
+  job goes on from the references it recorded.
+- **A job that disappears** (deleted from the Hangfire dashboard, or failed) fails the run: the next
+  read of the run reports it `Failed`.
+- **`POST /pins/check/runs/{id}/stop`** asks a run to stop: it ends as `Stopped` once the reference it is
+  checking is checked. The pins it corrected stay corrected.
+- **A failed run is never retried** automatically: start a new one.
+- **`DELETE /pins/check/runs`** deletes the ended runs with their records: `failed=true` the failed ones
+  only, `failed=false` the completed and the stopped ones only, no filter all of them. A run not ended is
+  never deleted.
 
 ## Removing a pin
 

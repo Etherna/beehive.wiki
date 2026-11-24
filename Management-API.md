@@ -1,5 +1,5 @@
-This page lists the routes of Beehive's own management API: the Bee nodes, the imports of their pins
-and the migration of the chunks of the older stores.
+This page lists the routes of Beehive's own management API: the Bee nodes, the imports of their pins,
+the runs of the pins check and the migration of the chunks of the older stores.
 
 The routes are at the root, with no prefix, and are described by the OpenAPI document
 `/openapi/beehive04.json` (browsable at `/scalar`). An error answers its message as a JSON string
@@ -30,6 +30,21 @@ An import copies into Beehive's own [[Pins]] the contents pinned on a Bee node, 
 | `GET /nodes/{id}/pins/imports/{importId}/pins` | One record per content of an import. Query `failedOnly=true` for the failed ones; `page`, `take` (default `500`). |
 | `DELETE /nodes/{id}/pins/imports` | Deletes the finished imports of a node with their records, answering how many: query `failed=true` the failed ones only, `failed=false` the completed ones only, none for both. A running import is never deleted. |
 | `GET /nodes/{id}/pins/not-imported` | Asks the node for its pinned contents and answers the references Beehive doesn't hold in full: what an import would read. `503` when the node can't answer. |
+
+## Runs of the pins check
+
+A run checks that Beehive holds the content of its [[Pins]] and corrects them, as a background job.
+
+| Route | Answer |
+|-------|--------|
+| `POST /pins/check/runs` | Starts a run: `202` with the run. Query `state`, once per state (`succeeded`, `incomplete`, `unprocessed`), to check the pins in those states; optional body `{"references": ["…"]}` to check those references; a state together with a body answers `400`. `423` while another run is pending or running or a check of every pin is being answered, `409` while an older store holds chunks. |
+| `GET /pins/check/runs` | The runs, newest first. Query `page` (from `0`), `take` (default `100`). |
+| `GET /pins/check/runs/{id}` | One run; `404` when unknown, `400` when the id is malformed. |
+| `GET /pins/check/runs/{id}/pins` | One record per reference checked by a run, newest first. Query `outcome` (`complete`, `incomplete`, `invalid`, `failed`) for the records of that outcome; `page`, `take` (default `500`). |
+| `POST /pins/check/runs/{id}/stop` | Asks a run to stop: `200` with the run, which ends as stopped once the reference it is checking is checked. A run already ended is answered as it is. `404` when unknown, `400` when the id is malformed. |
+| `DELETE /pins/check/runs` | Deletes the ended runs with their records, answering how many: query `failed=true` the failed ones only, `failed=false` the completed and the stopped ones only, none for all of them. A run not ended is never deleted. |
+
+The fields and the behavior of a run are on [[Pins]].
 
 ## Chunks of the older stores
 
