@@ -79,8 +79,9 @@ A node is **isolated** (`isIsolated`) when it can't be told in the network:
 A node never read is isolated at its first heartbeat that finds one of them, a node read in the network
 at two heartbeats in a row; the first heartbeat that finds it in the network clears it. No chunk push and
 no postage batch purchase reaches an isolated node: Bee keeps a chunk it can't push to any peer in its
-own store, as synced, and never pushes it again. Its other uses don't change: an isolated node that
-answers is read like any alive node. The transitions are logged, see [[Logging]].
+own store, as synced, and never pushes it again. The chunks pushed to the node shortly before it was
+found isolated go back to the queue (see [[Chunks and storage]]). Its other uses don't change: an
+isolated node that answers is read like any alive node. The transitions are logged, see [[Logging]].
 
 ## Which node does what
 

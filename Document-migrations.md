@@ -22,6 +22,9 @@ startup:
    `401` (see [[Errors and status codes]]) and its node heartbeat skips its rounds. The other instances
    keep working normally; a migration started on one of them meanwhile is refused.
 
+The migration also builds the indexes a version added, and drops the ones the running version doesn't
+define: at startup Beehive builds the indexes only on a new, empty database.
+
 The dashboard itself, and the migration options, are documented on the
 [Scrinium wiki](https://github.com/Etherna/scrinium/wiki/Migrations).
 
