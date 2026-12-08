@@ -97,7 +97,8 @@ content (see [[Pins import]]).
 ### Runs of the check
 
 A run executes the same check, with its correction, as a background job on the Hangfire queue
-`pin_checks`, and records the outcome of every reference. It is managed from the [[Management API]].
+`pin_checks`, and records the outcome of every reference. It is managed from the [[Management API]] or
+from the [[Admin dashboards]] page `/admin/pins`.
 
 ```bash
 curl -X POST 'http://beehive:1633/pins/check/runs?state=incomplete&state=unprocessed'

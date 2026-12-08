@@ -25,9 +25,9 @@ The settings are on [[Configuration]].
 
 | Job | Queue | Enqueued by |
 |-----|-------|-------------|
-| Pin collection | `pin_contents` | `POST /ev1/pins/{reference}`, see [[Pins]] |
+| Pin collection | `pin_contents` | `POST /ev1/pins/{reference}` or the admin page, see [[Pins]] |
 | Pins import of a node | `pin_contents` | `POST /nodes/{id}/pins/imports` or the admin page, see [[Pins import]] |
-| Run of the pins check | `pin_checks` | `POST /pins/check/runs`, see [[Pins]] |
+| Run of the pins check | `pin_checks` | `POST /pins/check/runs` or the admin page, see [[Pins]] |
 | Migration of the chunks of the older stores | `db_maintenance` | `POST /deprecated-chunks/migrations` or the admin page, see [[Chunks and storage]] |
 | Database maintenance | `db_maintenance` | Beehive's persistence: the removal of a deleted pin from its chunks, the migrations started from the database dashboard |
 

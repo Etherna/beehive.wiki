@@ -2,7 +2,7 @@ This page covers the import of the contents pinned on a Bee node into Beehive's 
 
 An import reads, for every content pinned on the node, the chunks Beehive doesn't hold, from that node
 only, and pins the content in Beehive. Optionally it then unpins the content on the node. It is started
-from the [[Management API]] or from the [[Admin dashboards]] page `/admin/pins-imports`.
+from the [[Management API]] or from the [[Admin dashboards]] page `/admin/pins`.
 
 ## Starting an import
 

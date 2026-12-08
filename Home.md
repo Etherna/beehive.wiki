@@ -19,8 +19,8 @@ chunks to the node owning their postage batch, and maintains the nodes' funds on
 - **Postage batches** bought on the nodes through Beehive, which tracks their stamps
 - Recurring **node maintenance** on [Hangfire](https://www.hangfire.io/): cheque cashout, funding of the
   node addresses, chequebook deposits and withdrawals
-- **Dashboards** for the database, the background jobs and the pins imports, and an interactive API
-  reference
+- **Dashboards** for the database, the background jobs, the pins (with their checks and imports) and
+  the chunks migration, and an interactive API reference
 
 ## Start here
 
