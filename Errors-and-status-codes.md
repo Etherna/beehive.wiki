@@ -20,7 +20,7 @@ Both are `application/json`. A route that doesn't exist answers `404` with an em
 | `422` | The postage batch is not usable yet, on upload; stored data that is not a well formed chunk, or a tree whose chunks don't agree, on download. | `batch not usable yet or does not exist`; for bad data, what is wrong and in which chunk |
 | `423` | The resource is locked by another operation: a postage batch, a pin, a node with an import running, the check of the pins while a check of many pins is running. | `Locked` |
 | `429` | A check of every pin asked while another check of many pins is running (see [[Pins]]). | `pin integrity check of all pins already running` |
-| `503` | A node failed the call: an error status, a refused connection, not alive, not registered. | The node's reason |
+| `503` | A node failed the call: an error status, a refused connection, not alive, not registered; or no node can create a postage batch. | The node's reason, or why no node can |
 | `504` | A node didn't complete the call within the time its client allows. | The call and the time limit |
 | `500` | A failure of Beehive itself. | `Internal server error` |
 

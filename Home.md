@@ -13,14 +13,15 @@ chunks to the node owning their postage batch, and maintains the nodes' funds on
   stamps), served at the root and under `/v1`
 - A **management API** to register, update and remove Bee nodes at runtime, and to import the contents
   pinned on a node
-- **Live status** of every registered node, refreshed by a heartbeat
+- **Live status** of every registered node, refreshed by a heartbeat: alive, and in the network or
+  isolated
 - Chunks and pins stored in **MongoDB**; uploaded chunks **pushed in background** to the node owning
   their postage batch
 - **Postage batches** bought on the nodes through Beehive, which tracks their stamps
 - Recurring **node maintenance** on [Hangfire](https://www.hangfire.io/): cheque cashout, funding of the
   node addresses, chequebook deposits and withdrawals
-- **Dashboards** for the database, the background jobs, the pins (with their checks and imports) and
-  the chunks migration, and an interactive API reference
+- **Dashboards** for the database, the background jobs, the nodes, the pins (with their checks and
+  imports) and the chunks migration, and an interactive API reference
 
 ## Start here
 

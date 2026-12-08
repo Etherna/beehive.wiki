@@ -84,5 +84,6 @@ nodes are registered through the management API at any time.
 | `/health`, `/readiness` | Health and readiness, in Bee's format |
 | `/admin/db` | Database dashboard |
 | `/admin/hangfire` | Background jobs dashboard |
+| `/admin/nodes` | Bee nodes, their status and their registration |
 | `/admin/pins` | Pins, the runs of their check and the imports of the nodes' pins |
 | `/admin/chunks-migration` | Migration of the chunks of the older stores |

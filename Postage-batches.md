@@ -3,8 +3,8 @@ This page covers how Beehive buys, tracks and uses postage batches.
 ## Buying a batch
 
 `POST /stamps/{amount}/{depth}` buys a batch as Bee does (query `label`, headers `Immutable`,
-`Gas-Price`, `Gas-Limit`), on the next alive node with batch creation enabled, in turn (see
-[[Bee nodes]]):
+`Gas-Price`, `Gas-Limit`), on the next alive node, not isolated, with batch creation enabled, in turn
+(see [[Bee nodes]]):
 
 ```bash
 curl -X POST http://beehive:1633/stamps/100000000/20
@@ -12,7 +12,8 @@ curl -X POST http://beehive:1633/stamps/100000000/20
 ```
 
 Beehive records the batch with the node it was bought on, its **owner**, its depth and whether it is
-immutable. With no alive node allowing batch creation the purchase fails with `500`.
+immutable. With no such node the purchase answers `503`
+(`No node can create the batch: every node is not alive, isolated, or not enabled to create batches`).
 
 Beehive knows only the batches bought through it: a batch bought directly on a node is not found on
 `GET /stamps/{batchId}`, and uploads on it are refused.

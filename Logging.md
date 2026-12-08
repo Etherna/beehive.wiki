@@ -36,16 +36,18 @@ Beehive's own events carry an `EventId` with a name. The Error ones:
 | `FailedToPushChunk` | One push attempt of a chunk failed: the chunk is tried again, or its batch is abandoned when the owner node doesn't have it anymore. |
 | `UnhandledExceptionPushingChunksToNode` | A push cycle stopped on an unexpected failure; the next cycle starts 5 seconds later. |
 | `BeeNodesHeartbeatFailed` | A heartbeat round failed; the next one runs on schedule. |
+| `BeeNodeIsolated` | A node is isolated, with the reason: no chunk push and no postage batch purchase reach it until `BeeNodeNoLongerIsolated` (see [[Bee nodes]]). |
 | `NodePinsImportFailed` | A pins import failed (see [[Pins import]]). |
 | `PinsCheckFailed` | A run of the pins check failed (see [[Pins]]). |
 | `ChunksMigrationFailed` | A migration of the chunks of the older stores failed (see [[Chunks and storage]]). |
 | `FailedToFundBzzOnNodeAddress`, `FailedToFundXDaiOnNodeAddress` | A funding transfer to a node failed. |
 | `FailedToDepositBzzOnNodeChequeBook`, `FailedToWithdrawBzzOnNodeChequeBook` | A chequebook operation on a node failed. |
 
-Among the Warnings, `BeeNodeNotAlive` (with the reason) and `BeeNodeCallFailed` (the node, the call and
-the reason) tell which node is in trouble; `AbandonedPostageBatchChunks` reports the chunks of a batch
-its owner node doesn't have anymore; `LegacyChunkMigrationFailed` and `GridFsChunkFileMigrationFailed`
-report, with the reason, a chunk a migration left in its older store (see [[Chunks and storage]]);
-`InvalidChunksDeleted` names the chunks a check of the pins deleted because their data is not the chunk
-at their address, and `PinCheckFailed` reports, with the reason, a reference a run could not check (see
-[[Pins]]).
+Among the Warnings, `BeeNodeNotAlive` (with the reason), `BeeNodeCallFailed` (the node, the call and the
+reason) and `BeeNodeStatusUnavailable` (a node that stopped answering its status) tell which node is in
+trouble, and `PostageBatchPushesDeferredOnNodeIsolated` names the batches waiting on an isolated node;
+`AbandonedPostageBatchChunks` reports the chunks of a batch its owner node doesn't have anymore;
+`LegacyChunkMigrationFailed` and `GridFsChunkFileMigrationFailed` report, with the reason, a chunk a
+migration left in its older store (see [[Chunks and storage]]); `InvalidChunksDeleted` names the chunks a
+check of the pins deleted because their data is not the chunk at their address, and `PinCheckFailed`
+reports, with the reason, a reference a run could not check (see [[Pins]]).

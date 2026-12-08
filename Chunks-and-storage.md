@@ -89,7 +89,7 @@ chunk the node accepts leaves the queue.
 |-------------------|--------|
 | The node accepts the chunk | The chunk leaves the queue. |
 | The chunk alone fails: Beehive can't read it, or the node refuses it with a `4xx` other than `404` | One failed attempt is counted on the chunk, which is tried again a minute later. After 100 failed attempts it is abandoned: logged at Error (`ChunkPushAbandoned`) and left in the queue, never tried again. |
-| The node can't take chunks: not registered, not alive, not answering, or answering `5xx` | The whole batch is postponed by a minute on this instance; no attempt is counted, however long the node stays away. |
+| The node can't take chunks: not registered, not alive, isolated (see [[Bee nodes]]), not answering, or answering `5xx` | The whole batch is postponed by a minute on this instance; no attempt is counted, however long the node stays away. |
 | The node answers `404` (the batch is gone) | Every chunk of the batch waiting in the queue is abandoned. |
 
 An uploaded content is therefore readable through Beehive as soon as the upload answers, and reaches

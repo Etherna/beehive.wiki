@@ -23,7 +23,7 @@ flowchart LR
 | **Management API** | Registers the Bee nodes and imports the contents pinned on them. See [[Bee nodes]]. |
 | **Application database** | Nodes, chunks, pins, postage batches with their stamps, the queue of the chunks to push. |
 | **Hangfire** | Runs the background jobs on its own database: the recurring node maintenance, the pins processed in background, the imports, the database maintenance. |
-| **Node heartbeat** | Asks every registered node for its health every 10 seconds. See [[Bee nodes]]. |
+| **Node heartbeat** | Asks every registered node for its health and its network every 10 seconds. See [[Bee nodes]]. |
 | **Chunk push** | Sends the uploaded chunks to the node owning their postage batch. See [[Chunks and storage]]. |
 
 ## What happens to a request

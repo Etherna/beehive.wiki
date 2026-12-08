@@ -1,4 +1,4 @@
-This page covers the four web pages Beehive offers to operators.
+This page covers the five web pages Beehive offers to operators.
 
 None of them asks for credentials: whoever reaches Beehive reaches them (see [[Security]]).
 
@@ -6,8 +6,19 @@ None of them asks for credentials: whoever reaches Beehive reaches them (see [[S
 |------|------|
 | `/admin/db` | Database dashboard of [Scrinium](https://github.com/Etherna/scrinium/wiki/Admin-dashboard), the persistence library of Beehive: monitors the application database and runs its migrations. See [[Document migrations]]. |
 | `/admin/hangfire` | [Hangfire](https://docs.hangfire.io/en/latest/) dashboard: the jobs enqueued, running, succeeded and failed, the recurring jobs, each with a button to trigger it now, the servers of the instances. See [[Background tasks]]. |
+| `/admin/nodes` | The Bee nodes and their status, with their registration, see below. |
 | `/admin/pins` | The pins, the runs of their check and the imports of the nodes' pins, see below. |
 | `/admin/chunks-migration` | The migration of the chunks of the older stores, see below. |
+
+## Nodes page
+
+Every node as the last heartbeat read it (see [[Bee nodes]]): alive or not with the reason, isolated or
+not with the reason, its connected peers, whether its peers reach it, whether it warms up, its storage
+radius, its addresses and the time of the heartbeat. A form registers a node by its API URL, with or
+without the purchase of postage batches on it; each node has a form to change its URL and whether
+batches are bought on it, and a button to remove it. The page acts through the same operations as the
+`/nodes` routes of the [[Management API]]. The dev node, standing in while no node is registered, has no
+actions.
 
 ## Pins page
 
