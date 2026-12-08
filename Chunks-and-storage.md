@@ -85,6 +85,10 @@ picks a batch with chunks waiting, takes its push lock, so that one instance at 
 and sends the chunks one by one to the batch's owner node with the batch id (see [[Postage batches]]). A
 chunk the node accepts is marked as pushed, and is not sent again.
 
+An upload queues its chunks once it has stored them all and recorded their stamps (see
+[[Postage batches]]), in groups of 5,000. An upload that fails while queueing them answers its error
+and leaves in the queue the groups already written: those chunks are pushed like any other.
+
 | Outcome of a push | Effect |
 |-------------------|--------|
 | The node accepts the chunk | The chunk is marked as pushed, and is not sent again. MongoDB deletes its entry between 60 and 120 seconds later. |

@@ -48,6 +48,11 @@ Beehive then stamps each chunk of the upload, keeping the stamps (`postageStamps
 counter of every bucket of the batch, so that the batch's capacity is accounted across all the uploads
 through Beehive. The owner node receives the chunks afterwards, with the batch id, through the push.
 
+An upload counts its chunks in the buckets first, then writes their stamps in groups of 5,000. An upload
+that fails while writing them leaves the buckets counting slots that have no stamp: the batch counts
+them as used. Uploaded again, the content keeps the stamps it has, and takes a new slot only for the
+chunks left without one.
+
 Uploads on the same batch run together, except an upload with chunk compaction, which needs the batch
 alone: it is refused with `423` while another upload on the batch runs, and while it runs the others are
 refused the same way.
