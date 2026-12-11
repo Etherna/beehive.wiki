@@ -48,9 +48,10 @@ Among the Warnings, `BeeNodeNotAlive` (with the reason), `BeeNodeCallFailed` (th
 reason) and `BeeNodeStatusUnavailable` (a node that stopped answering its status) tell which node is in
 trouble, and `PostageBatchPushesDeferredOnNodeIsolated` names the batches waiting on an isolated node and
 `PostageBatchPushesRequeuedOnNodeIsolated` the chunks put back in the queue because their node is
-isolated (see [[Chunks and storage]]); `AbandonedPostageBatchChunks` reports the chunks of a batch its
-owner node doesn't have anymore; `LegacyChunkMigrationFailed` and `GridFsChunkFileMigrationFailed`
-report, with the reason, a chunk a migration left in its older store (see [[Chunks and storage]]);
+isolated (see [[Chunks and storage]]); `PostageBatchPushesReadOneByOne` reports a group of chunks to
+push that could not be read together, and is read one chunk at a time; `AbandonedPostageBatchChunks`
+reports the chunks of a batch its owner node doesn't have anymore; `LegacyChunkMigrationFailed` and
+`GridFsChunkFileMigrationFailed` report, with the reason, a chunk a migration left in its older store (see [[Chunks and storage]]);
 `InvalidChunksDeleted` names the chunks a check of the pins deleted because their data is not the chunk
 at their address, and `PinCheckFailed` reports, with the reason, a reference a run could not check (see
 [[Pins]]).

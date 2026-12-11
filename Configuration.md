@@ -23,6 +23,7 @@ The host stops at startup when any of these is missing.
 |---------|---------|---------|
 | `HTTP_PORTS` | `1633` | Port the host listens on, set in `appsettings.json`. `ASPNETCORE_URLS` overrides it (`http://0.0.0.0:8080`). |
 | `PushChunks:Enabled` | `true` | Runs the background push of the uploaded chunks to the nodes owning their postage batches. |
+| `PushChunks:Parallelism` | `32` | Chunks of a postage batch an instance sends to its owner node at the same time (see [[Chunks and storage]]). Below `1` the host stops at startup. |
 | `BeeNodes:MinConnectedPeers` | `5` | The connected peers below which a node is isolated: no chunk push and no postage batch purchase reach it (see [[Bee nodes]]). |
 | `DevNode:Enabled` | `false` | With no Bee node registered, Beehive uses an emulated node living in its memory, which sells postage batches and keeps the uploaded chunks; it is removed as soon as a real node is registered. For development only. |
 

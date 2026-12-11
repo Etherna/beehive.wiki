@@ -82,8 +82,12 @@ reads again what the previous ones left.
 Every chunk an upload stores is also queued (`chunkPushQueue` collection) for its postage batch. With
 `PushChunks:Enabled` (default, see [[Configuration]]), each instance works the queue every 5 seconds: it
 picks a batch with chunks waiting, takes its push lock, so that one instance at a time pushes a batch,
-and sends the chunks one by one to the batch's owner node with the batch id (see [[Postage batches]]). A
-chunk the node accepts is marked as pushed, and is not sent again.
+and sends its chunks to the batch's owner node with the batch id (see [[Postage batches]]),
+`PushChunks:Parallelism` at the same time (default 32, see [[Configuration]]). The chunks of the batch
+are taken in groups, the oldest first, ten for each chunk sent at the same time (320 by default), and
+the chunks of a group are read together: when they can't be, each is read alone (Warning
+`PostageBatchPushesReadOneByOne`), so a chunk Beehive can't read fails alone. A chunk the node accepts
+is marked as pushed, and is not sent again.
 
 An upload queues its chunks once it has stored them all and recorded their stamps (see
 [[Postage batches]]), in groups of 5,000. An upload that fails while queueing them answers its error
@@ -93,8 +97,12 @@ and leaves in the queue the groups already written: those chunks are pushed like
 |-------------------|--------|
 | The node accepts the chunk | The chunk is marked as pushed, and is not sent again. MongoDB deletes its entry between 60 and 120 seconds later. |
 | The chunk alone fails: Beehive can't read it, or the node refuses it with a `4xx` other than `404` | One failed attempt is counted on the chunk, which is tried again a minute later. After 100 failed attempts it is abandoned: logged at Error (`ChunkPushAbandoned`) and left in the queue, never tried again. |
-| The node can't take chunks: not registered, not alive, isolated (see [[Bee nodes]]), not answering, or answering `5xx` | The whole batch is postponed by a minute on this instance; no attempt is counted, however long the node stays away. |
+| The node can't take chunks: not registered, not alive, isolated (see [[Bee nodes]]), not answering, or answering `5xx` | The whole batch is postponed by a minute on this instance: the chunks already sent get their answer, the others of the group wait in the queue as they were. No attempt is counted, however long the node stays away. |
 | The node answers `404` (the batch is gone) | Every chunk of the batch waiting in the queue is abandoned. |
+
+An instance that stops while it pushes marks as pushed the chunks whose acceptance it received, and
+leaves the others waiting in the queue: a chunk being sent at that moment is sent again later, also when
+the node had accepted it.
 
 An uploaded content is therefore readable through Beehive as soon as the upload answers, and reaches
 the network once its owner node has received its chunks and pushed them on.
@@ -104,7 +112,8 @@ the network once its owner node has received its chunks and pushed them on.
 A Bee node accepts a chunk also when it has no peer to pass it to, and keeps it in its own store. Beehive
 therefore:
 
-- stops pushing a batch at the first chunk after its owner node is found isolated (see [[Bee nodes]]);
+- stops sending the chunks of a batch as soon as its owner node is found isolated (see
+  [[Bee nodes]]): the chunks already sent get their answer;
 - every 5 seconds, puts back in the queue the pushed chunks of the batches owned by a node that is
   isolated, as long as MongoDB hasn't deleted their entries: the chunks pushed in the last 60 to 120
   seconds. Each time it logs a Warning with their number (`PostageBatchPushesRequeuedOnNodeIsolated`).
