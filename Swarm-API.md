@@ -25,6 +25,21 @@ of the batch id. Downloads take `Swarm-Redundancy-Strategy` and `Swarm-Redundanc
 `/bytes` and `/bzz` `Swarm-Redundancy-Level`; feeds and single owner chunks take
 `Swarm-Only-Root-Chunk`.
 
+## Entity tags
+
+A download answers an `ETag`, the reference of the content it serves, quoted, as Bee does:
+
+| Route | `ETag` |
+|-------|--------|
+| `GET` and `HEAD /bytes/{reference}` | The reference, its encryption key included. |
+| `GET` and `HEAD /bzz/{reference}/{path}` | The reference of the file served, not the one of the manifest. |
+| `GET /feeds/{owner}/{topic}`, `GET /soc/{owner}/{id}` | The reference of the wrapped content. None with `Swarm-Only-Root-Chunk`. |
+| `POST /bzz` | The reference uploaded, on the `201`. |
+
+On a download, `If-None-Match` matching the tag answers `304`, `If-Match` not matching it answers `412`,
+and `Range` with `If-Range` serves the range only when `If-Range` matches the tag, the whole content
+otherwise. A `HEAD` answers the status and the headers of the `GET`, without the body.
+
 ## Differences from Bee
 
 - **The data is Beehive's.** An upload stores its chunks in Beehive's database and answers before the
@@ -35,6 +50,11 @@ of the batch id. Downloads take `Swarm-Redundancy-Strategy` and `Swarm-Redundanc
   `GET /chainstate` answers the chain state the heartbeat read last from an alive node, `404` before the
   first one.
 - **Pins check.** `GET /pins/check` also brings each pin it checks to what it finds. See [[Pins]].
+- **Feeds on `/bzz`.** A `/bzz` read resolved through a feed answers the `ETag` of the file the current
+  update leads to, where Bee answers none. The response keeps `Cache-Control: no-store`: no cache stores
+  it, and the tag changes with the update.
+- **Error document.** A path a website doesn't hold, served with its error document, answers `404`, where
+  Bee answers `200`, with no `ETag` and no range: the error document comes whole.
 - **Status codes Bee doesn't use.** `422` for stored data that is not well formed, `423` for a resource
   locked by another operation, `503` and `504` for a node failing or not answering in time. See
   [[Errors and status codes]].
