@@ -82,6 +82,7 @@ nodes are registered through the management API at any time.
 | `/scalar` | Interactive API reference of the three APIs |
 | `/openapi/swarm.json`, `/openapi/swarmv1.json`, `/openapi/beehive04.json` | OpenAPI documents: Swarm API at the root, Swarm API under `/v1`, management API |
 | `/health`, `/readiness` | Health and readiness, in Bee's format |
+| `/metrics` | Prometheus metrics, see [[Metrics]] |
 | `/admin/db` | Database dashboard |
 | `/admin/hangfire` | Background jobs dashboard |
 | `/admin/nodes` | Bee nodes, their status and their registration |

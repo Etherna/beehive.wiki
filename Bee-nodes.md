@@ -66,7 +66,7 @@ The addresses stay `null` until the node has been alive once, the network values
 answer its status. A node that was never reached reads as not alive. The status lives in the memory of
 each instance: two instances can report different statuses for the same node between their heartbeats.
 The [[Admin dashboards]] page `/admin/nodes` shows the same status, and registers, updates and removes
-nodes.
+nodes; the [[Metrics]] export it to Prometheus.
 
 ## Isolated nodes
 

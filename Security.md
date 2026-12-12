@@ -3,8 +3,8 @@ This page covers what protects a Beehive deployment, and how to report a vulnera
 ## No access control, by design
 
 Beehive, like Bee, authenticates nobody. Every route answers whoever reaches it: the [[Swarm API]], the
-[[Management API]] (registering and removing nodes, starting imports) and the [[Admin dashboards]]
-(running migrations, deleting jobs and pins, registering and removing nodes). Postage batches are spent by whoever uploads with their id.
+[[Management API]] (registering and removing nodes, starting imports), the [[Metrics]] and the
+[[Admin dashboards]] (running migrations, deleting jobs and pins, registering and removing nodes). Postage batches are spent by whoever uploads with their id.
 
 The protection is the network:
 

@@ -25,4 +25,5 @@
 - [[Pins import]]
 - [[Document migrations]]
 - [[Logging]]
+- [[Metrics]]
 - [[Security]]

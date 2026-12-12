@@ -28,6 +28,7 @@ A node's status is logged at its first heartbeat and when it changes, never at e
 
 ## Events to watch
 
+The node failures, the chunk pushes and the postage batch purchases are also counted as [[Metrics]].
 Beehive's own events carry an `EventId` with a name. The Error ones:
 
 | Event | Meaning |
