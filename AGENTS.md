@@ -124,7 +124,7 @@ Pages are grouped into these sidebar sections (a page belongs to exactly one):
 2. **Concepts**: Architecture overview, Bee nodes, Postage batches, Chunks and storage, Pins
 3. **API**: Management API, Swarm API, Errors and status codes
 4. **Operations**: Admin dashboards, Background tasks, Pins import, Document migrations, Logging,
-   Security
+   Metrics, Security
 
 When adding a page, place it in the right section, add it to `_Sidebar.md`, and cross-link it from
 related pages. Prefer one well-scoped page over a sprawling one; link liberally with `[[...]]`.
