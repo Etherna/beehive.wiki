@@ -35,7 +35,7 @@ Beehive's own events carry an `EventId` with a name. The Error ones:
 |-------|---------|
 | `ChunkPushAbandoned` | A chunk failed 100 pushes and won't be tried again (see [[Chunks and storage]]). |
 | `FailedToPushChunk` | One push attempt of a chunk failed: the chunk is tried again, or its batch is abandoned when the owner node doesn't have it anymore. |
-| `UnhandledExceptionPushingChunksToNode` | A push cycle stopped on an unexpected failure; the next cycle starts 5 seconds later. |
+| `UnhandledExceptionPushingChunksToNode` | A push cycle stopped on an unexpected failure; the next cycle starts when an upload the instance received queues chunks, 5 seconds later at most. |
 | `UnhandledExceptionRequeuingPushedChunks` | A round putting back in the queue the chunks pushed to the isolated nodes failed; the next round runs 5 seconds later. |
 | `BeeNodesHeartbeatFailed` | A heartbeat round failed; the next one runs on schedule. |
 | `BeeNodeIsolated` | A node is isolated, with the reason: no chunk push and no postage batch purchase reach it until `BeeNodeNoLongerIsolated` (see [[Bee nodes]]). |

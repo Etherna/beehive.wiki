@@ -49,7 +49,8 @@ and a new one is started by hand.
 ## Chunk push
 
 A background service of every instance, enabled by `PushChunks:Enabled`, sends the uploaded chunks to
-the owner nodes of their postage batches every 5 seconds. See [[Chunks and storage]].
+the owner nodes of their postage batches as soon as an upload the instance received queues them, and
+otherwise 5 seconds after its previous pass. See [[Chunks and storage]].
 
 ## Node heartbeat
 

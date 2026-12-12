@@ -80,8 +80,10 @@ reads again what the previous ones left.
 ## Push to the owner node
 
 Every chunk an upload stores is also queued (`chunkPushQueue` collection) for its postage batch. With
-`PushChunks:Enabled` (default, see [[Configuration]]), each instance works the queue every 5 seconds: it
-picks a batch with chunks waiting, takes its push lock, so that one instance at a time pushes a batch,
+`PushChunks:Enabled` (default, see [[Configuration]]), each instance works the queue as soon as an upload
+it received queues chunks, and otherwise 5 seconds after its previous pass, which is how it finds the
+chunks queued through another instance and the ones waiting for a retry. A pass picks a batch with
+chunks waiting, takes its push lock, so that one instance at a time pushes a batch,
 and sends its chunks to the batch's owner node with the batch id (see [[Postage batches]]),
 `PushChunks:Parallelism` at the same time (default 32, see [[Configuration]]). The chunks of the batch
 are taken in groups, the oldest first, ten for each chunk sent at the same time (320 by default), and
@@ -90,8 +92,9 @@ the chunks of a group are read together: when they can't be, each is read alone 
 is marked as pushed, and is not sent again.
 
 An upload queues its chunks once it has stored them all and recorded their stamps (see
-[[Postage batches]]), in groups of 5,000. An upload that fails while queueing them answers its error
-and leaves in the queue the groups already written: those chunks are pushed like any other.
+[[Postage batches]]), in groups of 5,000, and each group written wakes the push of the instance that
+received the upload. An upload that fails while queueing them answers its error and leaves in the queue
+the groups already written: those chunks are pushed like any other.
 
 | Outcome of a push | Effect |
 |-------------------|--------|
