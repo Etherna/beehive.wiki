@@ -20,6 +20,14 @@ Beehive reachable from a public network is a defect of the infrastructure in fro
 Outside `Development`, browsers may call Beehive from the origin `https://etherna.io` only; in
 `Development`, from any origin. CORS restricts browsers, not other clients.
 
+## Requests from other sites
+
+CORS doesn't stop a site from submitting a plain HTML form to Beehive. The [[Admin dashboards]] validate
+no antiforgery token, and the API asks for none: a site opened in a browser that reaches Beehive can post
+to the admin pages, and to the API routes that need no body, as `POST /stamps/{amount}/{depth}`. A private
+network doesn't prevent it, since the request comes from the operator's browser: reach Beehive from a
+browser profile that opens no other site.
+
 ## Secrets
 
 The one secret Beehive reads is `FundNodes:ChestPrivateKey`, the key of the account funding the nodes

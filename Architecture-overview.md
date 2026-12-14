@@ -54,3 +54,7 @@ Each instance keeps in its own memory:
 - the wake-up of its push by the uploads it received: the chunks queued through another instance wait
   for its next pass (see [[Chunks and storage]]);
 - the emulated dev node, when enabled.
+
+A load balancer in front of the instances needs no session affinity for the pages at `/admin/nodes`,
+`/admin/pins` and `/admin/chunks-migration`, nor for the actions of `/admin/db`: a page served by an
+instance can send its forms to another one.
