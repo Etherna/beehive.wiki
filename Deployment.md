@@ -72,14 +72,14 @@ volumes:
 `elasticsearch` and `bee-node-1` stand for your Elasticsearch cluster and your first Bee node; more
 nodes are registered through the management API at any time.
 
+- **No published port.** Beehive authenticates nobody: keep it on a private network, see [[Security]].
+- **Stop timeout.** At shutdown Beehive cancels its running background jobs and waits for them to stop:
+  give the container more than Docker's default of 10 seconds (`stop_grace_period`).
+
 To try Beehive on one machine, the
 [Docker Compose sample](https://github.com/Etherna/beehive/tree/main/samples/docker-beehive-sample) of
 the repository adds a single-node Elasticsearch to this deployment, publishes port 1633 on `127.0.0.1`
 and starts with no Bee node.
-
-- **No published port.** Beehive authenticates nobody: keep it on a private network, see [[Security]].
-- **Stop timeout.** At shutdown Beehive cancels its running background jobs and waits for them to stop:
-  give the container more than Docker's default of 10 seconds (`stop_grace_period`).
 
 ## Endpoints of a running instance
 
