@@ -50,6 +50,7 @@ Each instance keeps in its own memory:
 
 - the live status of the nodes, refreshed by its own heartbeat;
 - the postage batches whose push it postponed because their owner node didn't answer;
+- its round of the postage batches to push (see [[Chunks and storage]]);
 - the wake-up of its push by the uploads it received: the chunks queued through another instance wait
   for its next pass (see [[Chunks and storage]]);
 - the emulated dev node, when enabled.

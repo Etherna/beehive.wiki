@@ -82,14 +82,13 @@ reads again what the previous ones left.
 Every chunk an upload stores is also queued (`chunkPushQueue` collection) for its postage batch. With
 `PushChunks:Enabled` (default, see [[Configuration]]), each instance works the queue as soon as an upload
 it received queues chunks, and otherwise 5 seconds after its previous pass, which is how it finds the
-chunks queued through another instance and the ones waiting for a retry. A pass picks a batch with
-chunks waiting, takes its push lock, so that one instance at a time pushes a batch,
-and sends its chunks to the batch's owner node with the batch id (see [[Postage batches]]),
-`PushChunks:Parallelism` at the same time (default 32, see [[Configuration]]). The chunks of the batch
-are taken in groups, the oldest first, ten for each chunk sent at the same time (320 by default), and
-the chunks of a group are read together: when they can't be, each is read alone (Warning
-`PostageBatchPushesReadOneByOne`), so a chunk Beehive can't read fails alone. A chunk the node accepts
-is marked as pushed, and is not sent again.
+chunks queued through another instance and the ones waiting for a retry. A pass goes on until no batch
+it can push has chunks waiting. It sends a group of chunks of a batch at a time: it takes the push lock
+of the batch, so that one instance at a time pushes a batch, and sends the group to the batch's owner
+node with the batch id (see [[Postage batches]]), `PushChunks:Parallelism` chunks at the same time
+(default 32, see [[Configuration]]). A group holds ten chunks for each one sent at the same time (320 by
+default), read together: when they can't be, each is read alone (Warning
+`PostageBatchPushesReadOneByOne`), so a chunk Beehive can't read fails alone.
 
 An upload queues its chunks once it has stored them all and recorded their stamps (see
 [[Postage batches]]), in groups of 5,000, and each group written wakes the push of the instance that
@@ -109,6 +108,20 @@ the node had accepted it.
 
 An uploaded content is therefore readable through Beehive as soon as the upload answers, and reaches
 the network once its owner node has received its chunks and pushed them on.
+
+### Order of the pushes
+
+- **The postage batches take turns, a group each**, in the order of their ids: after the last batch an
+  instance starts again from the first. It reaches the chunks queued on a batch with nothing else
+  waiting after one group at most of each other batch, whatever the size of the uploads on those
+  batches.
+- **No batch has priority over another**: neither the size of an upload nor the endpoint that received
+  it changes the turn of its batch.
+- **Within a batch the single owner chunks go first**, then the other chunks from the oldest. A feed
+  update doesn't wait for the content queued before it on its batch, and can reach the network before
+  that content does; a read through Beehive finds both in the database.
+- **Each instance follows its own round.** A batch another instance is pushing is passed, and tried
+  again at the next round.
 
 ### Chunks pushed to a node found isolated
 
