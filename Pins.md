@@ -1,22 +1,28 @@
 This page covers the pins Beehive keeps: how a content gets pinned, how to read a pin's state, how to
 check that Beehive holds the pinned content and what removing a pin does.
 
-A pin belongs to Beehive, not to a node: it is a document of the `chunkPins` collection, and every chunk
-of the pinned content carries it in its document, in the `swarmChunks` collection or, for a chunk of an
-older version, in the `chunks` collection (see [[Chunks and storage]]).
+A pin belongs to Beehive, not to a node: it is a document of the `chunkPins` collection, one per
+reference, and every chunk of the pinned content carries it in its document, in the `swarmChunks`
+collection or, for a chunk of an older version, in the `chunks` collection (see [[Chunks and storage]]).
 
 ## Pinning a content
 
 | Way | What happens |
 |-----|--------------|
-| Upload with the header `Swarm-Pin: true` | A new pin is created with the upload, complete when the upload answers. |
+| Upload with the header `Swarm-Pin: true` | A pin is created with the upload, complete when the upload answers. When the reference is pinned already, the upload keeps that pin and removes its own; a kept pin not in state `Succeeded` collects its chunks again in a background job (Hangfire queue `pin_contents`). |
 | `POST /pins/{reference}` | Bee's route. Beehive collects every chunk of the content during the request, reading from the nodes the ones it doesn't hold, and answers `201` `{"message":"Created","code":201}`, or `200` `{"message":"OK","code":200}` when the content was already pinned. When a chunk can't be found, Beehive removes the partial pin and answers `404`. |
 | `POST /ev1/pins/{reference}` | Beehive's route. Creates the pin and collects its chunks in a background job (Hangfire queue `pin_contents`), answering `200` at once; the pin's state tells the outcome. Called again on a pin that didn't complete, it runs a new job. |
 | Import of a node's pins | Copies into Beehive the contents pinned on a Bee node: see [[Pins import]]. |
 
-The two `/pins` routes leave a pin of the same reference in state `Succeeded` as it is, without checking
-its content; the import checks it first (see [[Pins import]]); an upload with `Swarm-Pin` creates its
-own pin even when the reference is already pinned.
+Pinning a reference pinned already works on its pin. The two `/pins` routes leave a pin in state
+`Succeeded` as it is, without checking its content; the import checks it first (see [[Pins import]]).
+
+> **Note**: one pin per reference holds across the instances sharing the database through a unique index
+> of the `chunkPins` collection. While that index is missing (see [[Document migrations]]), two pinnings
+> of the same reference running at once can leave two pins, which the check of the pins merges (see
+> below). The migration doesn't build the index while a reference has two pins: it fails on `chunkPins`
+> with the duplicate key it met, and builds none of the new indexes of that collection. Run a check of
+> every pin, then the migration again.
 
 ## Reading the pins
 
@@ -73,16 +79,17 @@ reference, written as each reference is checked: the reference of `ref` or, with
 reference, from the oldest pin. A reference with more than one pin has one line; a reference Beehive
 doesn't pin answers its line with every count at `0`.
 
-The check brings each pin of the reference to what it finds:
+The check keeps the oldest pin of the reference, deletes the others, and brings the one it keeps to what
+it finds:
 
 | The check finds | The pin |
 |-----------------|---------|
 | Chunks missing or invalid | Becomes `Incomplete`, with those chunks as `missingChunks`. The chunks whose data is not the chunk at their address are deleted from the database. |
 | No chunk missing or invalid | Becomes `Succeeded`. |
 
-A chunk of the content held without one of the pins of the reference takes it. A pin locked by another
-operation stays as it is, and its line is answered all the same. With `dry=true` the check writes
-nothing, and answers the same lines.
+A chunk of the content held without the pin it keeps takes it. When a pin of the reference is locked by
+another operation, the correction of the reference stops at that pin, which stays as it is, and its line
+is answered all the same. With `dry=true` the check writes nothing, and answers the same lines.
 
 | Status | When |
 |--------|------|
@@ -151,8 +158,8 @@ How a run behaves:
 
 ## Removing a pin
 
-`DELETE /pins/{reference}` deletes the pin (`200`, or `404` when there is none). The chunks lose their
-reference to it in background, within seconds, through the database maintenance jobs; the chunks
-themselves stay in the database.
+`DELETE /pins/{reference}` deletes the pin of the reference, every one when it has more than one (`200`,
+or `404` when there is none). The chunks lose their reference to it in background, within seconds,
+through the database maintenance jobs; the chunks themselves stay in the database.
 
 A pin is locked while its chunks are collected: removing it meanwhile answers `423`.

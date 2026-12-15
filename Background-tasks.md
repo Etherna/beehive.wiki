@@ -26,7 +26,7 @@ that fails a call is logged and left until the next run, and the job goes on wit
 
 | Job | Queue | Enqueued by |
 |-----|-------|-------------|
-| Pin collection | `pin_contents` | `POST /ev1/pins/{reference}` or the admin page, see [[Pins]] |
+| Pin collection | `pin_contents` | `POST /ev1/pins/{reference}`, the admin page, or an upload with `Swarm-Pin` of a reference whose pin is not `Succeeded`, see [[Pins]] |
 | Pins import of a node | `pin_contents` | `POST /nodes/{id}/pins/imports` or the admin page, see [[Pins import]] |
 | Run of the pins check | `pin_checks` | `POST /pins/check/runs` or the admin page, see [[Pins]] |
 | Migration of the chunks of the older stores | `db_maintenance` | `POST /deprecated-chunks/migrations` or the admin page, see [[Chunks and storage]] |
