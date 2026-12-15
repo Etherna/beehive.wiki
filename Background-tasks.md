@@ -19,7 +19,8 @@ Schedules are in UTC.
 | `fundNodesTask` | Hourly, minute 5 | `node_maintenance` | Funds the nodes' addresses with BZZ and xDAI. Settings `FundNodes`, off by default. |
 | `cleanupOldFailedTasksTask` | Daily, 00:00 | `db_maintenance` | Deletes the failed jobs older than 30 days. |
 
-The settings are on [[Configuration]].
+The settings are on [[Configuration]]. The cashout and the chequebook jobs call every registered node: a node
+that fails a call is logged and left until the next run, and the job goes on with the other nodes.
 
 ### Jobs enqueued on demand
 
