@@ -64,4 +64,4 @@ refused the same way.
 | `GET /stamps` | The batches every alive node reports as its own, batches bought outside Beehive included. For a node not alive or not answering, its batches as recorded in Beehive, with an `error` carrying the node's reason. |
 | `GET /stamps/{batchId}` | The batch as its owner node reports it. With the owner not alive or not answering, the batch as recorded in Beehive (depth, immutability, utilization from the buckets, `usable` false), with an `error` carrying the reason; the values Beehive doesn't record (`amount`, `batchTTL`, `blockNumber`, `exists`) are left out of the JSON. |
 | `GET /stamps/{batchId}/buckets` | The buckets as Beehive counts them. |
-| `GET /batches` | The valid batches of the whole network, from the next alive node, in turn. |
+| `GET /batches` | The valid batches of the whole network, from the next alive node, in turn. With no alive node, `503` (`No node can read the batches: every node is not alive`). |

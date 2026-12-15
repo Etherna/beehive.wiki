@@ -156,3 +156,8 @@ another node would only repeat that search, and Beehive asks no other node. The 
 naming the missing chunks when the content is a tree. A node that fails the call (an error status, a
 refused connection) makes the read answer `503` with the node's reason, a node that doesn't answer in
 time `504`, never a misleading `404`.
+
+With no alive node whose overlay address is known, a chunk the database doesn't hold is answered `503`
+(`No node can read the chunk: every node is not alive, or its overlay address is not known yet`) when
+it is read alone, as by `GET /chunks` and the first chunk read by `/bytes`, `/bzz` and `/soc`; read with
+the other chunks of its tree, it is reported missing, `404` naming it.
