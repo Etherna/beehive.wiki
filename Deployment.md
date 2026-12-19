@@ -4,6 +4,7 @@ This page covers what Beehive needs to run and how to run its Docker image.
 
 | Dependency | Why |
 |------------|-----|
+| **An `x86-64-v2` CPU** | The image is built for `linux/amd64` and runs on .NET 11, which [doesn't start](https://learn.microsoft.com/en-us/dotnet/core/compatibility/jit/11/minimum-hardware-requirements) on an older CPU. |
 | **MongoDB** | Two databases: the application one (nodes, chunks, pins, postage batches) and the [Hangfire](https://www.hangfire.io/) one (background jobs). A replica set is recommended, see below. |
 | **Elasticsearch** | Destination of the logs. Its URL is required: the host doesn't start without one. An unreachable cluster doesn't stop the host: the failed exports are written to the console (`Failure to export events over to Elasticsearch`). |
 | **Bee nodes** | The nodes Beehive manages, reachable from Beehive at their API URL. With none registered, Beehive answers with no node behind it, unless the emulated dev node is enabled (see [[Configuration]]). |
@@ -87,7 +88,7 @@ and starts with no Bee node.
 |------|---------|
 | `/` | Landing page |
 | `/scalar` | Interactive API reference of the three APIs |
-| `/openapi/swarm.json`, `/openapi/swarmv1.json`, `/openapi/beehive04.json` | OpenAPI documents: Swarm API at the root, Swarm API under `/v1`, management API |
+| `/openapi/swarm.json`, `/openapi/swarmv1.json`, `/openapi/beehive04.json` | OpenAPI 3.2 documents: Swarm API at the root, Swarm API under `/v1`, management API |
 | `/health`, `/readiness` | Health and readiness, in Bee's format |
 | `/metrics` | Prometheus metrics, see [[Metrics]] |
 | `/admin/db` | Database dashboard |
