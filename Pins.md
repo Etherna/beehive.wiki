@@ -17,6 +17,9 @@ collection or, for a chunk of an older version, in the `chunks` collection (see 
 Pinning a reference pinned already works on its pin. The two `/pins` routes leave a pin in state
 `Succeeded` as it is, without checking its content; the import checks it first (see [[Pins import]]).
 
+A pinning takes each chunk from the database or from a node. A chunk that neither has is missing, also when
+the parities or the replicas the content was uploaded with can rebuild it.
+
 > **Note**: one pin per reference holds across the instances sharing the database through a unique index
 > of the `chunkPins` collection. While that index is missing (see [[Document migrations]]), two pinnings
 > of the same reference running at once can leave two pins, which the check of the pins merges (see
