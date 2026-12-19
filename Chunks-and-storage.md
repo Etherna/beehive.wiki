@@ -95,10 +95,10 @@ An upload queues its chunks once it has stored them all and recorded their stamp
 received the upload. An upload that fails while queueing them answers its error and leaves in the queue
 the groups already written: those chunks are pushed like any other.
 
-An upload that fails before queueing its chunks pushes none of them. An upload writes its first chunks to
-the database when it has collected 26,000 (about 100 MB of content) or has reached the end of the
-content: one that fails earlier leaves no chunk there. The chunks an upload wrote before failing stay in
-the database, without its pin (see [[Pins]]), and are pushed when an upload of the same content succeeds.
+An upload that fails before queueing its chunks pushes none of them. An upload writes its chunks to the
+database in groups of 5,000 (about 20 MB of content), the last group at the end of the content: one that
+fails before its first group leaves no chunk there. The chunks an upload wrote before failing stay in the
+database, without its pin (see [[Pins]]), and are pushed when an upload of the same content succeeds.
 
 | Outcome of a push | Effect |
 |-------------------|--------|
