@@ -158,11 +158,17 @@ What a node serves is saved in `swarmChunks` at once, so the next read finds it 
 
 A node not having a chunk is final: Bee's `GET /chunks/{hash}` already looks for it on the network, so
 another node would only repeat that search, and Beehive asks no other node. The read answers `404`,
-naming the missing chunks when the content is a tree. A node that fails the call (an error status, a
-refused connection) makes the read answer `503` with the node's reason, a node that doesn't answer in
-time `504`, never a misleading `404`.
+naming the missing chunks when the content is a tree.
 
-With no alive node whose overlay address is known, a chunk the database doesn't hold is answered `503`
-(`No node can read the chunk: every node is not alive, or its overlay address is not known yet`) when
-it is read alone, as by `GET /chunks` and the first chunk read by `/bytes`, `/bzz` and `/soc`; read with
-the other chunks of its tree, it is reported missing, `404` naming it.
+A chunk whose read failed is not answered as missing. Unless the parities of the content make up for it,
+the answer is the one of the failure:
+
+| Condition | Answer |
+|-----------|--------|
+| The node fails the call: an error status, a refused connection | `503` with the node's reason |
+| No alive node whose overlay address is known | `503` `No node can read the chunk: every node is not alive, or its overlay address is not known yet` |
+| The node doesn't answer in time | `504` |
+
+> **Note**: with a redundancy strategy, the default of the downloads, the SwarmSdk waits 30 seconds for
+> each chunk below the first one of the tree, less than the time limit of the node's client. A node that
+> doesn't answer by then is answered `404`, naming the chunk.

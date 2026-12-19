@@ -10,7 +10,7 @@ collection or, for a chunk of an older version, in the `chunks` collection (see 
 | Way | What happens |
 |-----|--------------|
 | Upload with the header `Swarm-Pin: true` | A pin is created with the upload, complete when the upload answers. When the reference is pinned already, the upload keeps that pin and removes its own; a kept pin not in state `Succeeded` collects its chunks again in a background job (Hangfire queue `pin_contents`). An upload that fails deletes the pin it created. |
-| `POST /pins/{reference}` | Bee's route. Beehive collects every chunk of the content during the request, reading from the nodes the ones it doesn't hold, and answers `201` `{"message":"Created","code":201}`, or `200` `{"message":"OK","code":200}` when the content was already pinned. When a chunk can't be found, Beehive removes the partial pin and answers `404`. |
+| `POST /pins/{reference}` | Bee's route. Beehive collects every chunk of the content during the request, reading from the nodes the ones it doesn't hold, and answers `201` `{"message":"Created","code":201}`, or `200` `{"message":"OK","code":200}` when the content was already pinned. When a chunk can't be found, Beehive removes the partial pin and answers `404`. When the read of a chunk fails, it answers the failure (see [[Chunks and storage]]) and leaves the pin `Unprocessed`. |
 | `POST /ev1/pins/{reference}` | Beehive's route. Creates the pin and collects its chunks in a background job (Hangfire queue `pin_contents`), answering `200` at once; the pin's state tells the outcome. Called again on a pin that didn't complete, it runs a new job. |
 | Import of a node's pins | Copies into Beehive the contents pinned on a Bee node: see [[Pins import]]. |
 
