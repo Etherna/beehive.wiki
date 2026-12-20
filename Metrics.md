@@ -67,7 +67,8 @@ Beside its own metrics, Beehive exports:
 
 - the HTTP requests: `http_requests_received_total`, `http_request_duration_seconds` and
   `http_requests_in_progress`, labeled by `endpoint` (the route, as `/nodes`) and `method`, the first
-  two also by the status `code`;
+  two also by the status `code`, which is `499` for an API request its client interrupted before the
+  response started (see [[Errors and status codes]]);
 - the metrics the prometheus-net library exports by default: the process (`process_*`), the .NET
   runtime (`dotnet_*`), the .NET meters of the process (`microsoft_*`, `system_*` and others) and the
   library itself (`prometheus_net_*`).

@@ -22,7 +22,7 @@ outside the main stream.
 | Error | Work lost or a failure of Beehive: a chunk the database refused, a failed push, a failed funding, an API request answered `500`. |
 | Warning | A degraded condition Beehive tolerated: a node failing a call or going not alive, a pins import or a run of the pins check whose job is gone, a request answered `401`, `409`, `503` or `504`. |
 | Information | A state change to follow: uploads, pins, postage batches, node registrations and alive transitions, the dev node enabled and disabled, the completion of the recurring jobs with their counters. |
-| Debug | High volume diagnostics: the chunk pushes and reads from the nodes, the locks denied, the other client errors of the API. |
+| Debug | High volume diagnostics: the chunk pushes and reads from the nodes, the locks denied, the other client errors of the API, the API requests interrupted by their client. |
 
 A node's status is logged at its first heartbeat and when it changes, never at every heartbeat.
 

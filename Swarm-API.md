@@ -51,8 +51,9 @@ otherwise. A `HEAD` answers the status and the headers of the `GET`, without the
   first one.
 - **Pins check.** `GET /pins/check` also brings each pin it checks to what it finds. See [[Pins]].
 - **Feeds on `/bzz`.** A `/bzz` read resolved through a feed answers the `ETag` of the file the current
-  update leads to, where Bee answers none. The response keeps `Cache-Control: no-store`: no cache stores
-  it, and the tag changes with the update.
+  update leads to, where Bee answers none. The response, the `404` of a path the update doesn't
+  hold included, keeps `Cache-Control: no-store`: no cache stores it, and the tag changes with the
+  update.
 - **Error document.** A path a website doesn't hold, served with its error document, answers `404`, where
   Bee answers `200`, with no `ETag` and no range: the error document comes whole.
 - **Status codes Bee doesn't use.** `422` for stored data that is not well formed, `423` for a resource

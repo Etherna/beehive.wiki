@@ -33,6 +33,13 @@ first byte is sent is answered with its status as above. Found after the body st
 already sent: the connection is aborted, so that the client sees a body cut short, and the failure
 is logged at Warning at least, with the path.
 
+## Requests abandoned by the client
+
+A request interrupted by its client closing the connection (an upload cut short, a wait cancelled)
+has no answer: it is logged at Debug, and the HTTP metrics count it with the code `499` when its
+response had not started (see [[Metrics]]). A request that fails for another reason after its client
+left is logged as any other error.
+
 ## Logging of the errors
 
 Every error answered is logged with its exception: `500` at Error; `401`, `409`, `503` and `504` at
