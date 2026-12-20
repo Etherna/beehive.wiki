@@ -41,7 +41,8 @@ The content type of the request and `Swarm-Collection` tell which:
   is a tar.
 - The path of a file of a form is the `filename` of its part, or the `name` of the part when the part has
   no `filename`. Both can hold directories.
-- A form whose content type has no `boundary` answers `400`.
+- A form whose content type has no `boundary`, that ends before its closing boundary, or that is
+  written with another boundary than the one of its content type, answers `400`.
 - The content type of a file of a collection comes from the extension of its path.
 
 ```bash
