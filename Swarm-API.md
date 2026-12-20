@@ -25,6 +25,35 @@ of the batch id. Downloads take `Swarm-Redundancy-Strategy` and `Swarm-Redundanc
 `/bytes` and `/bzz` `Swarm-Redundancy-Level`; feeds and single owner chunks take
 `Swarm-Only-Root-Chunk`.
 
+## Collections
+
+`POST /bzz` uploads a single file, or a collection of files served by their paths under one reference.
+The content type of the request and `Swarm-Collection` tell which:
+
+| `Content-Type` | `Swarm-Collection` | Upload |
+|----------------|--------------------|--------|
+| `multipart/form-data` | Any value, or absent | A collection: the files of the form. |
+| `application/x-tar` | `true` | A collection: the files of the archive. |
+| Any other | `true` | None: `400`. |
+| Any other than `multipart/form-data` | `false` or absent | A single file: the body, with the content type of the request and the `name` of the query. |
+
+- The media type is compared without its parameters and in any case: `application/x-tar; charset=binary`
+  is a tar.
+- The path of a file of a form is the `filename` of its part, or the `name` of the part when the part has
+  no `filename`. Both can hold directories.
+- A form whose content type has no `boundary` answers `400`.
+- The content type of a file of a collection comes from the extension of its path.
+
+```bash
+curl -X POST http://beehive.example:1633/bzz \
+  -H "Swarm-Postage-Batch-Id: <batch id>" \
+  -F "file=@index.html" \
+  -F "file=@img/logo.png;filename=img/logo.png"
+```
+
+This request answers `201` with the reference of a collection serving `index.html` and `img/logo.png`.
+A tar of the same two files, sent with `Swarm-Collection: true`, answers the same reference.
+
 ## Entity tags
 
 A download answers an `ETag`, the reference of the content it serves, quoted, as Bee does:
@@ -77,6 +106,10 @@ for the state of the Beehive instance that answers.
   update leads to, where Bee answers none. The response, the `404` of a path the update doesn't
   hold included, keeps `Cache-Control: no-store`: no cache stores it, and the tag changes with the
   update.
+- **Collections from a form.** Bee keeps the last segment of the `filename` of a part only, and takes a
+  path with directories from the `name` of a part without `filename`; Beehive keeps the directories of a
+  `filename` too. Bee stores the `Content-Type` of a part as the content type of its file; Beehive takes
+  it from the extension of the path, as both do for a tar. See [Collections](#collections).
 - **Error document.** A path a website doesn't hold, served with its error document, answers `404`, where
   Bee answers `200`, with no `ETag` and no range: the error document comes whole.
 - **Status codes Bee doesn't use.** `422` for stored data that is not well formed, `423` for a resource
