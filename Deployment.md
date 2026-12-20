@@ -28,6 +28,9 @@ The image is [`etherna/beehive`](https://hub.docker.com/r/etherna/beehive) on Do
 The container listens on port **1633**, the port of Bee's API (the image's `ASPNETCORE_HTTP_PORTS`
 variable doesn't apply: Beehive's own settings set the port, see [[Configuration]]).
 
+**User of the container.** Beehive runs as the unprivileged user `app` (uid `1654`), which writes only in
+`/tmp` and in its home, `/home/app`: give it read access to every file and folder you mount.
+
 **Health of the container.** The image declares a
 [`HEALTHCHECK`](https://docs.docker.com/reference/dockerfile/#healthcheck) that asks
 `http://localhost:1633/livez` from inside the container every 30 seconds: 3 failures in a row turn the
