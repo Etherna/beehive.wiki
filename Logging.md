@@ -56,4 +56,6 @@ reports the chunks of a batch its owner node doesn't have anymore; `LegacyChunkM
 `InvalidChunksDeleted` names the chunks a check of the pins deleted because their data is not the chunk
 at their address, and `PinCheckFailed` reports, with the reason, a reference a run could not check (see
 [[Pins]]); `UploadPinNotDeleted` names the pin a failed upload could not delete, which stays without a
-reference until it is deleted from the pins page (see [[Admin dashboards]]).
+reference until it is deleted from the pins page (see [[Admin dashboards]]); `ReadinessDbPingFailed`
+reports, with the reason, a `GET /readiness` answered `notReady` because MongoDB didn't answer its ping
+(see [[Swarm API]]).

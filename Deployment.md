@@ -32,7 +32,8 @@ variable doesn't apply: Beehive's own settings set the port, see [[Configuration
 [`HEALTHCHECK`](https://docs.docker.com/reference/dockerfile/#healthcheck) that asks
 `http://localhost:1633/livez` from inside the container every 30 seconds: 3 failures in a row turn the
 container `unhealthy`. `/livez` answers `200` as long as the Beehive process answers requests, whatever
-the state of MongoDB, Elasticsearch and the Bee nodes.
+the state of MongoDB, Elasticsearch and the Bee nodes: `GET /readiness` answers for MongoDB and the nodes
+(see [[Swarm API]]).
 
 - Docker Swarm replaces an unhealthy task; Docker Compose only reports the status (`docker compose ps`).
 - If you set another port, override the `test` of the `healthcheck` in your stack, or the container turns
@@ -99,7 +100,7 @@ and starts with no Bee node.
 | `/` | Landing page |
 | `/scalar` | Interactive API reference of the three APIs |
 | `/openapi/swarm.json`, `/openapi/swarmv1.json`, `/openapi/beehive04.json` | OpenAPI 3.2 documents: Swarm API at the root, Swarm API under `/v1`, management API |
-| `/health`, `/readiness` | Health and readiness, in Bee's format |
+| `/health`, `/readiness` | Health and readiness of the instance, in Bee's format (see [[Swarm API]]) |
 | `/livez` | Liveness of the process, for the check of the container: `404` through any host but `localhost` |
 | `/metrics` | Prometheus metrics, see [[Metrics]] |
 | `/admin/db` | Database dashboard |

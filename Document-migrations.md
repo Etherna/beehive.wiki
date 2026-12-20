@@ -19,8 +19,9 @@ startup:
 1. Run the migration as a **dry run** first: it reports what it would rewrite, writing nothing.
 2. Run it for real. The instance running it takes **exclusive access** to the application database for
    the duration: on that instance every other access to the database is refused, so its requests answer
-   `401` (see [[Errors and status codes]]) and its node heartbeat skips its rounds. The other instances
-   keep working normally; a migration started on one of them meanwhile is refused.
+   `401` (see [[Errors and status codes]]), its `GET /readiness` answers `notReady` (see [[Swarm API]])
+   and its node heartbeat skips its rounds. The other instances keep working normally; a migration
+   started on one of them meanwhile is refused.
 
 The migration also builds the indexes a version added, and drops the ones the running version doesn't
 define: at startup Beehive builds the indexes only on a new, empty database.

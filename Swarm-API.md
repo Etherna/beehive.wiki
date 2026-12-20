@@ -16,7 +16,7 @@ doesn't exist in Beehive and answers `404` with an empty body.
 | Feeds | `POST /feeds/{owner}/{topic}`, `GET /feeds/{owner}/{topic}` | |
 | Pins | `GET /pins`, `GET /pins/check`, `GET`, `POST` and `DELETE /pins/{reference}` | See [[Pins]]. |
 | Postage batches | `POST /stamps/{amount}/{depth}`, `GET /stamps`, `GET /stamps/{batchId}`, `GET /stamps/{batchId}/buckets`, `PATCH /stamps/topup/{batchId}/{amount}`, `PATCH /stamps/dilute/{batchId}/{depth}`, `GET /batches` | See [[Postage batches]]. |
-| Status | `GET /health`, `GET /readiness`, `GET /node`, `GET /chainstate` | See below. |
+| Status | `GET /health`, `GET /readiness`, `GET /node`, `GET /chainstate` | See [Health and readiness](#health-and-readiness) and the differences below. |
 
 Uploads take Bee's headers: `Swarm-Postage-Batch-Id`, `Swarm-Pin`, `Swarm-Encrypt`,
 `Swarm-Redundancy-Level`, and on `/bzz` `Swarm-Collection`, `Swarm-Index-Document`,
@@ -40,13 +40,36 @@ On a download, `If-None-Match` matching the tag answers `304`, `If-Match` not ma
 and `Range` with `If-Range` serves the range only when `If-Range` matches the tag, the whole content
 otherwise. A `HEAD` answers the status and the headers of the `GET`, without the body.
 
+## Health and readiness
+
+`GET /health` and `GET /readiness` answer the body of a Bee node, `status`, `version` and `apiVersion`,
+for the state of the Beehive instance that answers.
+
+| Route | Answer | When |
+|-------|--------|------|
+| `GET /health` | `200`, `status` `ok` | Always: an instance that answers is alive. |
+| `GET /readiness` | `200`, `status` `ready` | The instance can serve. |
+| `GET /readiness` | `400`, `status` `notReady` | No node was alive at the last heartbeat of the instance (see [[Bee nodes]]), the instance is running a database migration (see [[Document migrations]]), or MongoDB doesn't answer a `ping` within 2 seconds. |
+
+- The `400` carries the same body as the `200`, not the error body of [[Errors and status codes]].
+- With no node alive Beehive can't push chunks, buy postage batches or read what its database doesn't
+  hold. An isolated node that answers its heartbeat is alive. `GET /nodes` answers the state of each
+  node (see [[Management API]]).
+- An instance that is stopping refuses new connections: neither route answers for it.
+
+| Property | Content |
+|----------|---------|
+| `version` | `beehive-` followed by the version of the release in three parts. A Bee node answers the version of its build with no prefix: the prefix tells a Beehive from a Bee node. |
+| `apiVersion` | The version of Bee's API definition that Beehive follows: `8.2.1`, the definition of Bee 2.8.3. |
+
 ## Differences from Bee
 
 - **The data is Beehive's.** An upload stores its chunks in Beehive's database and answers before the
   chunks reach a node; a download is served from the database first. See [[Chunks and storage]].
-- **Status routes.** `GET /health` and `GET /readiness` answer `ok` and `ready` as long as Beehive itself
-  answers, whatever the state of the nodes; their `version` is Beehive's, their `apiVersion`
-  `beehive-0.0.0`. `GET /node` answers a fixed `{"beeMode":"full","chequebookEnabled":true,"swapEnabled":true}`.
+- **Status routes.** `GET /health` and `GET /readiness` answer for the Beehive instance, not for a node:
+  `/health` never answers `nok`, and `version` carries the `beehive-` prefix (see
+  [Health and readiness](#health-and-readiness)). `GET /node` answers a fixed
+  `{"beeMode":"full","chequebookEnabled":true,"swapEnabled":true}`.
   `GET /chainstate` answers the chain state the heartbeat read last from an alive node, `404` before the
   first one.
 - **Pins check.** `GET /pins/check` also brings each pin it checks to what it finds. See [[Pins]].
