@@ -55,7 +55,8 @@ chunks left without one.
 
 Uploads on the same batch run together, except an upload with chunk compaction, which needs the batch
 alone: it is refused with `423` while another upload on the batch runs, and while it runs the others are
-refused the same way.
+refused the same way. A chunk that uploads running together have in common is stamped once: every one of
+those uploads succeeds, and the bucket of the chunk counts one slot for it once they have ended.
 
 ## Reading the batches
 
